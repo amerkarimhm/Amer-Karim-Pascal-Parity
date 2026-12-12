@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';import P from '../lib.js';
+test('first five rows',()=>assert.deepEqual(P.build(5).rows,[[1],[1,1],[1,0,1],[1,1,1,1],[1,0,0,0,1]]));
+test('power-of-two row count yields 3 to the corresponding exponent odd positions',()=>{for(let e=0;e<=6;e++)assert.equal(P.build(2**e).odd,3**e);});
+test('agreement with exact binomial coefficients through row 63',()=>{for(const [n,row] of P.build(64).rows.entries()){let c=1n;for(const [k,bit] of row.entries()){assert.equal(bit,Number(c%2n));c=c*BigInt(n-k)/BigInt(k+1);}}});
+test('valid Arabic input; rejects blank, fraction, zero and over-limit',()=>{assert.equal(P.build('٣٢').odd,243);for(const x of [0,65,'',4.5,'x'])assert.throws(()=>P.build(x),/64/);});
+test('browser global and page wiring',()=>{const c={};c.self=c;vm.runInNewContext(readFileSync(new URL('../lib.js',import.meta.url),'utf8'),c);assert.equal(c.Parity.build(32).odd,243);const h=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.match(h,/src="lib\.js\?v=1"/);assert.match(h,/Parity\.build/);const ids=[...h.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);});
